@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#3fa7ff"><title>BIRD BLAST – Ultimate Slingshot Adventure</title>
-<link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+<style>@font-face{font-family:"Lilita One";src:url(lib/lilita.woff2) format("woff2");font-display:swap}</style>
+<script src="lib/matter.min.js"></script>
 <style>
 :root{--p:#fff8e1;--t:#4e342e;color-scheme:light dark}
 @media(prefers-color-scheme:dark){:root{--p:#2b2433;--t:#ffe9b3}}
@@ -220,19 +220,33 @@ function tnt(x,b){box(x,b-26,52,52,'tnt');return b-52}
 function lift(){for(const q of blocks)if(q.bal)Body.applyForce(q,q.position,{x:0,y:-(q.mass+(q.cargo?q.cargo.mass:0))*.001*engine.gravity.y})}
 function knee(x1,y1,x2,y2,m){const L=Math.hypot(x2-x1,y2-y1)-4,q=Bodies.rectangle((x1+x2)/2,(y1+y2)/2,L,10,{angle:Math.atan2(y2-y1,x2-x1),density:M[m].d,friction:1,frictionStatic:10,restitution:0,slop:.03});Object.assign(q,{k:'blk',mat:m,hp:M[m].hp,mhp:M[m].hp,w:L,h:10});blocks.push(q);World.add(world,q)}
 function isld(x,top,w){const q=Bodies.rectangle(x,top+18,w,36,{isStatic:true,friction:1});q.k='g';World.add(world,q);terr.push({x,y:top,w,h:36,isl:1});return top}
-function tntT(x,b,m,pm){vb(x-70,b,80,'stone',10);vb(x+70,b,80,'stone',10);pg(x,b);const t=hb(x,b-80,170,pm,14),a=tnt(x-28,t);tnt(x+28,t);const t2=hb(x,a,140,pm,14),ft=fr(x,t2,96,m,true);wedge(x,ft,96,56,pm,-1)}
-function lookout(x,b,m,pm){vb(x-52,b,100,pm,12);vb(x+52,b,100,pm,12);pg(x,b);const t=hb(x,b-100,136,m,14),ft=fr(x,t,96,m,true);wedge(x,ft,96,56,pm,1)}
-function crate(x,b,m,pm){vb(x-70,b,80,'stone',10);vb(x+70,b,80,'stone',10);pg(x,b);const t=hb(x,b-80,170,pm,14),tt=tnt(x-35,t);wedge(x-35,tt,56,40,m,-1);pig(x+45,t-35)}
-function scaffold(x,b,m,pm){vb(x-75,b,110,'stone',10);vb(x+75,b,110,'stone',10);pg(x,b);const t=hb(x,b-110,160,pm,14),ft=fr(x,t,96,m,true),t2=hb(x,ft,120,pm,14);pig(x,t2-35)}
-function highrise(x,b,m,pm){let t=fr(x,b,96,m,true);t=hb(x,t,116,pm,14);t=fr(x,t,96,m,true);t=hb(x,t,116,pm,14);roofT(x,t,116,56)}
-function bridgef(x,b,m,pm){for(const d of[-110,110]){sq(x+d,b,44,'stone');sq(x+d,b-44,44,'stone')}pg(x-45,b);pg(x+45,b);const t=hb(x,b-88,264,pm,16),f1=fr(x-62,t,96,m,true);fr(x+62,t,96,m,true);const t2=hb(x,f1,220,pm,14);roofT(x,t2,226,60)}
-function rocksP(x,b){for(const d of[-44,0,44])boulder(x+d,b-22,22,'stone');for(const d of[-22,22])boulder(x+d,b-60,22,'stone');const t=hb(x,b-82,90,'wood',12);pig(x,t-35)}
-const PC=[lookout,crate,scaffold,highrise,bridgef,rocksP,tntT],PWD=[150,170,170,116,270,140,170],PH=[266,186,286,276,274,146,312],MATS=[['wood','wood'],['wood','glass'],['stone','wood'],['wood','stone'],['glass','stone'],['stone','glass'],['stone','stone']];
-function buildLevel(i){const tier=i/10|0,boss=i%10===9,xs=600+(i%4)*14,xe=boss?880:1180,hA=24+(i%5)*14,np=2+(tier>=3)+(tier>=6),L=[];let x=xs,pv=-1;
-for(let k=0;k<np;k++){let p=(i*5+k*7+(i>>2))%7;if(p===pv)p=(p+1)%7;if(k>0&&x+PWD[p]>xe)break;L.push([p,x+PWD[p]/2]);x+=PWD[p]+12;pv=p}
-const b0=mound((xs+x-12)/2,GY,x-12-xs+24,hA)-0;
-L.forEach(([p,xc],k)=>{const rb=(k>0&&(i+k)%3===1)?40+((i+k)%4)*15:0,b=rb?mound(xc,b0,PWD[p]-4,rb):b0,mi=Math.min(6,(tier*.7|0)+((i+k)%2));PC[p](xc,b,MATS[mi][0],MATS[mi][1])});
-if(i%4===3&&!boss&&L.length>1){const rb1=(i+1)%3===1?40+((i+1)%4)*15:0,yb=b0-rb1-PH[L[1][0]]-40;if(yb-96>=120){fr(L[1][1],yb,96,'wood',true);blocks[blocks.length-1].bal=1}}if(i%5===2&&!boss){const xi=L[0][1],tp=isld(xi,b0-380,150),ft=fr(xi,tp,96,'wood',true);wedge(xi,ft,96,56,'wood',1)}}
+function tntT(x,b,m,pm,v){vb(x-70,b,80,'stone',10);vb(x+70,b,80,'stone',10);pg(x,b);const t=hb(x,b-80,170,pm,14),a=tnt(x-28,t);tnt(x+28,t);const t2=hb(x,a,140,pm,14);fr(x,t2,96,m,true)}
+function lookout(x,b,m,pm,v){const H=[90,105,120][v|0];vb(x-52,b,H,pm,12);vb(x+52,b,H,pm,12);pg(x,b);fr(x,hb(x,b-H,136,m,14),96,m,true)}
+function crate(x,b,m,pm,v){const H=[80,95,110][v|0];vb(x-70,b,H,'stone',10);vb(x+70,b,H,'stone',10);pg(x,b);const t=hb(x,b-H,170,pm,14),tt=tnt(x-35,t);pig(x+45,t-35);if(v===2)hb(x-35,tt,70,pm,12)}
+function scaffold(x,b,m,pm,v){const H=[110,125,140][v|0];vb(x-75,b,H,'stone',10);vb(x+75,b,H,'stone',10);pg(x,b);const t=hb(x,b-H,160,pm,14),ft=fr(x,t,96,m,true),t2=hb(x,ft,120,pm,14);pig(x,t2-35)}
+function highrise(x,b,m,pm,v){let t=b;for(let k=0;k<2+(v|0);k++){t=fr(x,t,96,m,true);t=hb(x,t,116,pm,14)}roofT(x,t,116,56)}
+function bridgef(x,b,m,pm,v){const n=2+(v|0);for(const d of[-110,110])for(let j=0;j<n;j++)sq(x+d,b-44*j,44,'stone');pg(x-45,b);pg(x+45,b);const t=hb(x,b-44*n,264,pm,16),f1=fr(x-62,t,96,m,true);fr(x+62,t,96,m,true);const t2=hb(x,f1,220,pm,14);roofT(x,t2,226,60)}
+function rocksP(x,b,m,pm,v){const w=v?[-66,-22,22,66]:[-44,0,44],u=v?[-44,0,44]:[-22,22];for(const d of w)boulder(x+d,b-22,22,'stone');for(const d of u)boulder(x+d,b-60,22,'stone');const t=hb(x,b-82,v?120:90,'wood',12);pig(x,t-35)}
+function grid(x,b,m,pm,v){let t=b;for(let r=0;r<2+(v|0);r++){fr(x-52,t,96,m,true);t=fr(x+52,t,96,m,true);t=hb(x,t,208,pm,14)}}
+function twin(x,b,m,pm,v){fr(x-90,b,96,m,true);fr(x+90,b,96,m,true);pg(x,b);const t=hb(x,b-96,300,pm,14);fr(x,t,96,m,true)}
+function tntStack(x,b,m,pm,v){for(const d of[-54,0,54])tnt(x+d,b);let t=hb(x,b-52,170,pm,14);if(v){tnt(x-27,t);tnt(x+27,t);t=hb(x,t-52,130,pm,14)}fr(x,t,96,m,true)}
+function hangar(x,b,m,pm,v){for(const d of[-165,-55,55,165])vb(x+d,b,100,'stone',10);for(const d of[-110,0,110])pg(x+d,b);const t=hb(x,b-100,350,pm,14);fr(x-105,t,96,m,true);fr(x+105,t,96,m,true)}
+function pyramidF(x,b,m,pm,v){for(const d of[-104,0,104])fr(x+d,b,96,m,d===0);const t=b-96;fr(x-52,t,96,m,true);fr(x+52,t,96,m,true);fr(x,t-96,96,m,true)}
+const PC=[lookout,crate,scaffold,highrise,bridgef,rocksP,tntT,grid,twin,tntStack,hangar,pyramidF],PWf=[()=>150,()=>170,()=>170,()=>116,()=>270,v=>v?190:140,()=>170,()=>212,()=>300,()=>170,()=>350,()=>316],VS=[3,3,3,2,2,2,1,2,1,2,1,1],PN=['Lookout','TNT Crate','Scaffold','High-Rise','Bridge','Rock Pile','TNT Tower','Block Grid','Twin Towers','TNT Stack','Hangar','Pyramid'],MATS=[['wood','wood'],['wood','glass'],['stone','wood'],['wood','stone'],['glass','stone'],['stone','glass'],['stone','stone']];
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function planLevel(i,att){const r=rng(i*7919+att*104729+13),tier=i/10|0,boss=i%10===9,xs=590+(r()*60|0),xe=boss?880:1180,np=2+(r()<.5)+(tier>=4&&r()<.5),L=[];let x=xs,pv=-1,g=0;
+for(let k=0;k<np;k++){let p,v,w,t=0;do{p=r()*PC.length|0;v=r()*VS[p]|0;w=PWf[p](v);t++}while((p===pv||(k>0&&x+w>xe)||(k===0&&x+w>xe))&&t<60);if(t>=60){if(k>0)break;p=3;v=0;w=116}
+g=10+(r()*20|0);L.push({p,v,w,xc:x+w/2,rb:(k>0&&r()<.4)?40+(r()*50|0):0,mi:Math.min(6,(tier*.7|0)+(r()*2|0))});x+=w+g;pv=p}
+const xend=x-g,n=L.length,isl=!boss&&r()<.3?r()*n|0:-1;let bal=!boss&&r()<.3?r()*n|0:-1;if(bal===isl)bal=-1;
+return{L,xs,xend,hA:24+(r()*60|0),isl,bal,sig:L.map(o=>o.p+'.'+o.v).join('|')}}
+const PLANS=[];function plan(i){if(!PLANS.length){const seen=new Set();for(let j=0;j<100;j++){let a=0,pl;do{pl=planLevel(j,a++)}while(seen.has(pl.sig)&&a<80);seen.add(pl.sig);PLANS.push(pl)}}return PLANS[i]}
+function lname(i){if(i%10===9)return i===99?'Final Boss':'Boss Battle '+(i+1)/10;const P=plan(i),a=PN[P.L[0].p],z=PN[P.L[P.L.length-1].p];return a===z?a+' Fort':a+' & '+z}
+const TIPS=['Aim for the weak spots!','Hit TNT to blast the pabs!','Break the supports!','Use your birds wisely!','Pop the balloons!','Knock the tower over!','Tap mid-air for special powers!','Target the frames!'];
+function lhint(i){return i===0||[2,3,4,6].includes(i)?HINT[i]:i%10===9?(i===99?HINT[99]:'BOSS FIGHT – take him down to win!'):TIPS[i%TIPS.length]}
+function buildLevel(i){const P=plan(i),b0=mound((P.xs+P.xend)/2,GY,P.xend-P.xs+24,P.hA),tops=[];
+P.L.forEach((o,k)=>{const b=o.rb?mound(o.xc,b0,o.w-4,o.rb):b0,bl=blocks.length,pl=pigs.length;PC[o.p](o.xc,b,MATS[o.mi][0],MATS[o.mi][1],o.v);tops.push(Math.min(...blocks.slice(bl).concat(pigs.slice(pl)).map(q=>q.bounds.min.y)))});
+if(P.isl>=0){const ty=tops[P.isl]-86;if(ty-96>=70){isld(P.L[P.isl].xc,ty,150);fr(P.L[P.isl].xc,ty,96,'wood',true)}}
+if(P.bal>=0){const yb=tops[P.bal]-40;if(yb-96>=120){fr(P.L[P.bal].xc,yb,96,'wood',true);blocks[blocks.length-1].bal=1}}}
 function terrD(q){const{x,y,w,h}=q;ctx.save();ctx.beginPath();ctx.rect(x-w/2,y,w,h);ctx.clip();let g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#c1692f');g.addColorStop(1,'#8a431a');ctx.fillStyle=g;ctx.fillRect(x-w/2,y,w,h);ctx.strokeStyle='rgba(60,25,5,.55)';ctx.lineWidth=2;for(let r=0;r*26<h;r++){const yy=y+r*26;ctx.beginPath();ctx.moveTo(x-w/2,yy);ctx.lineTo(x+w/2,yy);ctx.stroke();for(let xx=x-w/2+(r%2?20:0);xx<x+w/2;xx+=40){ctx.beginPath();ctx.moveTo(xx,yy);ctx.lineTo(xx,yy+26);ctx.stroke()}}ctx.restore();if(q.isl){ctx.fillStyle='#8a431a';ctx.beginPath();ctx.moveTo(x-w/2,y+h);ctx.lineTo(x,y+h+46);ctx.lineTo(x+w/2,y+h);ctx.fill();ctx.strokeStyle='rgba(60,25,5,.55)';ctx.lineWidth=2;ctx.stroke()}
 ctx.fillStyle='#3d8b3d';rr(x-w/2-4,y-6,w+8,18,7);ctx.fill();ctx.fillStyle='#5cb85c';rr(x-w/2-4,y-8,w+8,13,6);ctx.fill();ctx.fillStyle='#6fcf6f';for(let xx=x-w/2;xx<x+w/2;xx+=14){ctx.beginPath();ctx.moveTo(xx,y-6);ctx.lineTo(xx+4,y-14);ctx.lineTo(xx+8,y-6);ctx.fill()}}
 function frameD(b){const s=b.w,m=M[b.mat],i=s/2-10,r=b.hp/b.mhp;ctx.save();ctx.translate(b.position.x,b.position.y);ctx.rotate(b.angle);ctx.shadowColor='rgba(0,0,0,.3)';ctx.shadowBlur=LOW?0:5;ctx.shadowOffsetY=3;
@@ -277,7 +291,7 @@ function loadNext(){const ty=queue.shift();cur={b:mkBird(ty,SX,SY),ty};Body.setS
 function load(i){lv=i;engine=Engine.create({positionIterations:12,velocityIterations:10,enableSleeping:true});world=engine.world;blocks=[];pigs=[];terr=[];flying=[];P=[];cur=null;score=0;gt=0;ended=0;idle=0;shk=0;drag=false;
 const g=Bodies.rectangle(640,GY+60,6000,120,{isStatic:true,friction:1,restitution:.1});g.k='g';World.add(world,g);engine.gravity.y=0;Events.on(engine,'beforeUpdate',lift);
 queue=LV[i][0].split('');total=queue.length;LV[i][1]();if(i%10===9)bossBuild(i);queue=fit(LV[i][0],pigs.length,i%10===9);total=queue.length;settleWorld();
-Events.on(engine,'collisionStart',coll);loadNext();state='play';show(null);hud();toast('Level '+(i+1)+' – '+NAMES[i]+'<br><small style="font-size:.55em">'+HINT[i]+'</small>')}
+Events.on(engine,'collisionStart',coll);loadNext();state='play';show(null);hud();toast('Level '+(i+1)+' – '+lname(i)+'<br><small style="font-size:.55em">'+lhint(i)+'</small>')}
 /* ---------- gameplay ---------- */
 function coll(e){if(frozen)return;for(const p of e.pairs){const a=p.bodyA.parent,b=p.bodyB.parent,rv=Math.hypot(a.velocity.x-b.velocity.x,a.velocity.y-b.velocity.y);if(rv<1.8)continue;hitB(a,b,rv);hitB(b,a,rv)}}
 function hitB(a,o,rv){const n=performance.now();
